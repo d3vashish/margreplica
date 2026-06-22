@@ -188,11 +188,15 @@ export const MargTable: React.FC<MargTableProps> = ({
 
       if (activeCol?.editor === 'search' && onSearch && value.length >= 1) {
         if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+        const capturedCol = activeCol;
+        const capturedRow = cursor.row;
         searchTimerRef.current = setTimeout(async () => {
-          const results = await onSearch(activeCol.key, value, cursor.row);
-          setSearchResults(results);
-          setShowSearchDropdown(results.length > 0);
-          setSearchHighlight(0);
+          if (capturedCol?.editor === 'search') {
+            const results = await onSearch(capturedCol.key, value, capturedRow);
+            setSearchResults(results);
+            setShowSearchDropdown(results.length > 0);
+            setSearchHighlight(0);
+          }
         }, 200);
       }
     },
@@ -275,23 +279,69 @@ export const MargTable: React.FC<MargTableProps> = ({
                       }}
                     >
                       {isCursorCell && mode === 'INSERT' && col.editable ? (
-                        <input
-                          ref={inputRef}
-                          type="text"
-                          value={inputValue}
-                          onChange={handleInputChange}
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                            outline: '2px solid var(--marg-blue-label)',
-                            background: '#fffde7',
-                            padding: '2px 4px',
-                            fontFamily: col.mono ? 'var(--marg-font-mono)' : 'var(--marg-font-ui)',
-                            textAlign: col.align || 'left',
-                            boxSizing: 'border-box',
-                          }}
-                        />
+                        <div style={{ position: 'relative' }}>
+                          <input
+                            ref={inputRef}
+                            type="text"
+                            value={inputValue}
+                            onChange={handleInputChange}
+                            onBlur={() => {
+                              commitEdit();
+                              onModeChange('NAVIGATE');
+                            }}
+                            style={{
+                              width: '100%',
+                              height: '100%',
+                              border: 'none',
+                              outline: '2px solid var(--marg-blue-label)',
+                              background: '#fffde7',
+                              padding: '2px 4px',
+                              fontFamily: col.mono ? 'var(--marg-font-mono)' : 'var(--marg-font-ui)',
+                              textAlign: col.align || 'left',
+                              boxSizing: 'border-box',
+                            }}
+                          />
+                          {col.editor === 'search' && showSearchDropdown && searchResults.length > 0 && (
+                            <div style={{
+                              position: 'absolute',
+                              left: 0,
+                              right: 0,
+                              top: '100%',
+                              background: '#fff',
+                              border: '1px solid var(--marg-border)',
+                              maxHeight: 200,
+                              overflow: 'auto',
+                              zIndex: 100,
+                              boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                            }}>
+                              {searchResults.map((r, i) => (
+                                <div
+                                  key={r.id}
+                                  style={{
+                                    padding: '4px 8px',
+                                    cursor: 'pointer',
+                                    borderBottom: '1px solid #eee',
+                                    background: searchHighlight === i ? '#e8f4f8' : '#fff',
+                                  }}
+                                  onClick={() => {
+                                    if (onSearchSelect && activeCol) {
+                                      onSearchSelect(activeCol.key, r, cursor.row);
+                                    }
+                                    setShowSearchDropdown(false);
+                                    setSearchResults([]);
+                                    onModeChange('NAVIGATE');
+                                  }}
+                                  onMouseEnter={() => setSearchHighlight(i)}
+                                  onMouseDown={(e) => e.preventDefault()}
+                                >
+                                  <strong>{r.label}</strong>
+                                  {r.subtitle && <span style={{ color: '#666', marginLeft: 16 }}>{r.subtitle}</span>}
+                                  {r.stock && <span style={{ color: '#2980b9', marginLeft: 16, fontWeight: 'bold' }}>Stock: {r.stock}</span>}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
                       ) : (
                         <span>{isEmpty ? '\u00A0' : cellValue}</span>
                       )}
@@ -304,47 +354,6 @@ export const MargTable: React.FC<MargTableProps> = ({
         </tbody>
       </table>
 
-      {showSearchDropdown && searchResults.length > 0 && mode === 'INSERT' && (
-        <div
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            top: '100%',
-            background: '#fff',
-            border: '1px solid var(--marg-border)',
-            maxHeight: 200,
-            overflow: 'auto',
-            zIndex: 100,
-            boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
-          }}
-        >
-          {searchResults.map((r, i) => (
-            <div
-              key={r.id}
-              style={{
-                padding: '4px 8px',
-                cursor: 'pointer',
-                borderBottom: '1px solid #eee',
-                background: searchHighlight === i ? '#e8f4f8' : '#fff',
-              }}
-              onClick={() => {
-                if (onSearchSelect && activeCol) {
-                  onSearchSelect(activeCol.key, r, cursor.row);
-                }
-                setShowSearchDropdown(false);
-                setSearchResults([]);
-                onModeChange('NAVIGATE');
-              }}
-              onMouseEnter={() => setSearchHighlight(i)}
-            >
-              <strong>{r.label}</strong>
-              {r.subtitle && <span style={{ color: '#666', marginLeft: 16 }}>{r.subtitle}</span>}
-              {r.stock && <span style={{ color: '#2980b9', marginLeft: 16, fontWeight: 'bold' }}>Stock: {r.stock}</span>}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 };
