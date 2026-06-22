@@ -6,10 +6,12 @@ import { useMargKeyboard } from '../../hooks/useMargKeyboard';
 import { useFieldFocus } from '../../hooks/useFieldFocus';
 import { api, type ApiStockBatch } from '../../lib/api';
 import type { SearchResult } from '../../types/table';
+import type { AppMode } from '../../types/keyboard';
 
 interface SaleBillEntryScreenProps {
   onClose: () => void;
   billId?: number;
+  onModeChange?: (mode: AppMode) => void;
 }
 
 interface CartItem {
@@ -73,7 +75,7 @@ const toISODate = (display: string) => {
   return new Date().toISOString().split('T')[0];
 };
 
-export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClose, billId }) => {
+export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClose, billId, onModeChange }) => {
   const [date, setDate] = useState(formatDate(new Date()));
   const [invoiceNo, setInvoiceNo] = useState('');
   const [customer, setCustomer] = useState('');
@@ -91,6 +93,11 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
 
   const keyboard = useMargKeyboard('sale-entry');
   const focus = useFieldFocus(headerFields);
+
+  const handleModeChange = useCallback((newMode: AppMode) => {
+    keyboard.setMode(newMode);
+    onModeChange?.(newMode);
+  }, [keyboard, onModeChange]);
 
   useEffect(() => {
     if (!billId) {
@@ -147,7 +154,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
         setBatchList(batches);
         setShowBatchPicker(true);
         setBatchHighlight(0);
-        keyboard.setMode('MODAL');
+        handleModeChange('MODAL');
       } else {
         const line = calcLine({ itemId, itemName: name, itemCode: code || '', qty: '1', rate: mrp || '0', gstRate: gstRate || '0' });
         setCart((prev) => [...prev, line]);
@@ -173,7 +180,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     setCart((prev) => [...prev, line]);
     setShowBatchPicker(false);
     setPendingItem(null);
-    keyboard.setMode('NAVIGATE');
+    handleModeChange('NAVIGATE');
   }, [pendingItem, keyboard]);
 
   const skipBatch = useCallback(() => {
@@ -189,13 +196,13 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     setCart((prev) => [...prev, line]);
     setShowBatchPicker(false);
     setPendingItem(null);
-    keyboard.setMode('NAVIGATE');
+    handleModeChange('NAVIGATE');
   }, [pendingItem, keyboard]);
 
   const cancelBatchPicker = useCallback(() => {
     setShowBatchPicker(false);
     setPendingItem(null);
-    keyboard.setMode('NAVIGATE');
+    handleModeChange('NAVIGATE');
   }, [keyboard]);
 
   const updateRow = useCallback((index: number, field: keyof CartItem, value: string) => {
@@ -366,7 +373,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
           emptyRowCount={10 - cart.length}
           headerBackground="blue"
           mode={keyboard.mode}
-          onModeChange={keyboard.setMode}
+          onModeChange={handleModeChange}
           onCellEdit={handleCellEdit}
           onSearch={handleSearch}
           onSearchSelect={handleSearchSelect}
