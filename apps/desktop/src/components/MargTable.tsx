@@ -286,7 +286,6 @@ export const MargTable: React.FC<MargTableProps> = ({
                             value={inputValue}
                             onChange={handleInputChange}
                             onBlur={() => {
-                              commitEdit();
                               onModeChange('NAVIGATE');
                             }}
                             style={{
