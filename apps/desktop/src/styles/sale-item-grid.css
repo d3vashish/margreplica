@@ -1,0 +1,150 @@
+/* ============================================================
+   Sale Item Grid — Marg/Micropro-style entry grid
+   Uses design tokens from marg.css
+   ============================================================ */
+
+.marg-sale-grid-wrapper {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--marg-border);
+}
+
+.marg-sale-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--marg-font-size-sm);
+  table-layout: fixed;
+}
+
+.marg-sale-grid th {
+  background: var(--marg-green-dark);
+  color: var(--marg-active-text);
+  border: 1px solid var(--marg-grid-line);
+  padding: 2px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+  height: var(--marg-grid-row-height);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.marg-sale-grid td {
+  border: 1px solid var(--marg-grid-line);
+  padding: 1px 2px;
+  white-space: nowrap;
+  height: var(--marg-grid-row-height);
+  overflow: visible;
+}
+
+.marg-sale-grid tr.marg-grid-row-filled td {
+  background: var(--marg-bg-entry);
+}
+
+/* ── Cell input ─────────────────────────── */
+
+.marg-grid-cell-input {
+  width: 100%;
+  height: var(--marg-input-height);
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--marg-font-mono);
+  font-size: var(--marg-font-size-sm);
+  color: var(--marg-text);
+  padding: 0 4px;
+}
+
+.marg-grid-cell-input:focus {
+  background: var(--marg-input-focus);
+}
+
+.marg-grid-cell-input::placeholder {
+  color: var(--marg-text-muted);
+  font-style: italic;
+}
+
+.marg-grid-cell-input:disabled {
+  background: var(--marg-bg-panel);
+  color: var(--marg-text-muted);
+}
+
+.marg-grid-cell-input.col-numeric {
+  text-align: right;
+  font-family: var(--marg-font-mono);
+}
+
+/* ── Item/Batch dropdown ────────────────── */
+
+.marg-grid-item-cell {
+  position: relative;
+}
+
+.marg-grid-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  min-width: 300px;
+  background: var(--marg-bg-menu);
+  border: 1px solid var(--marg-border);
+  box-shadow: var(--marg-shadow-popup);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.marg-grid-dropdown-item {
+  padding: 2px 6px;
+  white-space: nowrap;
+  display: flex;
+  gap: 8px;
+  font-size: var(--marg-font-size-sm);
+  height: var(--marg-grid-row-height);
+  align-items: center;
+  cursor: default;
+}
+
+.marg-grid-dropdown-item.selected {
+  background: var(--marg-row-selected);
+  color: var(--marg-active-text);
+}
+
+.marg-grid-dropdown-code {
+  font-weight: bold;
+  min-width: 80px;
+}
+
+.marg-grid-dropdown-rate {
+  margin-left: auto;
+  font-family: var(--marg-font-mono);
+  font-size: var(--marg-font-size-xs);
+}
+
+/* ── Amount column ──────────────────────── */
+
+.marg-grid-amount {
+  text-align: right;
+  font-family: var(--marg-font-mono);
+  font-weight: bold;
+  font-size: var(--marg-font-size-xs);
+  padding-right: 6px;
+}
+
+/* ── Totals row ─────────────────────────── */
+
+.marg-grid-totals {
+  background: var(--marg-bg-grid-header);
+  font-weight: bold;
+}
+
+.marg-grid-totals td {
+  border-top: 2px solid var(--marg-border);
+  padding: 2px 6px;
+  font-family: var(--marg-font-mono);
+  font-size: var(--marg-font-size-sm);
+}

@@ -1,0 +1,39 @@
+/* Field-level keyboard navigation styles */
+
+/* Active field highlight — bright green background + dark green border */
+.marg-field-active {
+  background-color: #ccffcc !important;
+  border: 2px solid #006600 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 1px #006600;
+}
+
+/* Grid input cells */
+.marg-grid-input {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: monospace;
+  font-size: var(--marg-font-size-xs);
+  box-sizing: border-box;
+}
+
+.marg-grid-input:focus {
+  outline: none;
+}
+
+/* Override browser focus ring globally for ERP look */
+input:focus,
+select:focus,
+button:focus {
+  outline: none;
+}
+
+/* Prevent tab focus visual */
+input[tabindex="-1"]:focus,
+select[tabindex="-1"]:focus,
+button[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}

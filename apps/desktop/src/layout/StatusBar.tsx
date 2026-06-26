@@ -19,13 +19,21 @@ function formatTime(d: Date): string {
 const MODE_LABELS: Record<AppMode, string> = {
   NAVIGATE: 'NAVIGATE',
   INSERT: 'INSERT',
-  MODAL: 'MODAL',
+  EDIT: 'EDIT',
+  REPORT: 'REPORT',
+  GRID_NAVIGATE: 'GRID NAV',
+  GRID_EDIT: 'GRID EDIT',
+  SELECT: 'SELECT',
 };
 
 const MODE_COLORS: Record<AppMode, string> = {
   NAVIGATE: 'var(--marg-blue-label)',
   INSERT: 'var(--marg-green-dark)',
-  MODAL: 'var(--marg-red-label)',
+  EDIT: 'var(--marg-blue-label)',
+  REPORT: 'var(--marg-green-dark)',
+  GRID_NAVIGATE: 'var(--marg-blue-label)',
+  GRID_EDIT: 'var(--marg-green-dark)',
+  SELECT: 'var(--marg-blue-label)',
 };
 
 export const StatusBar: React.FC<StatusBarProps> = ({ mode, activeScope, contextHelp }) => {
@@ -62,7 +70,8 @@ export const StatusBar: React.FC<StatusBarProps> = ({ mode, activeScope, context
           <span style={{ color: 'var(--marg-text-muted)' }}>
             {mode === 'NAVIGATE' ? 'Arrow keys to move · Enter to edit · Tab to next field · F-keys for screens' : ''}
             {mode === 'INSERT' ? 'Type value · Enter to confirm · Escape to cancel' : ''}
-            {mode === 'MODAL' ? 'Tab/Arrow to navigate options · Enter to confirm · Escape to cancel' : ''}
+            {mode === 'EDIT' ? 'Tab/Arrow to navigate options · Enter to confirm · Escape to cancel' : ''}
+            {mode === 'REPORT' ? 'Arrow keys to move · Enter to drill down · F-keys for reports' : ''}
           </span>
         )}
       </div>

@@ -1,3 +1,6 @@
 .superpowers/
 tmp/
-
+node_modules/
+dist/
+.turbo/
+*.local

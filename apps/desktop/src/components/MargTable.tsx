@@ -254,7 +254,7 @@ export const MargTable: React.FC<MargTableProps> = ({
         </thead>
         <tbody>
           {allRows.map((row, i) => {
-            const isCursorRow = i === cursor.row;
+            const isCursorRow = (rows[i]?.isFocused) ?? (i === cursor.row);
             return (
               <tr
                 key={row?.id || `empty-${i}`}

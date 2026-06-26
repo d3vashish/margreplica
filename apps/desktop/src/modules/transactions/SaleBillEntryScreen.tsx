@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { WorkAreaScreenFrame } from '../../layout/WorkAreaScreenFrame';
 import { MargInput } from '../../components/MargInput';
 import { MargTable } from '../../components/MargTable';
-import { useMargKeyboard } from '../../hooks/useMargKeyboard';
+import { useFormScreen } from '../../command/hooks/useFormScreen';
+import { useModeStore } from '../../command/stores/modeStore';
 import { useFieldFocus } from '../../hooks/useFieldFocus';
 import { api, type ApiStockBatch } from '../../lib/api';
 import type { SearchResult } from '../../types/table';
@@ -91,24 +92,22 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
   const [batchHighlight, setBatchHighlight] = useState(0);
   const [stockMap, setStockMap] = useState<Record<number, string>>({});
 
-  const keyboard = useMargKeyboard('sale-entry');
+  // CCF: read mode from zustand store
+  const mode = useModeStore((s) => s.mode);
+  const setMode = useModeStore((s) => s.setMode);
+
   const focus = useFieldFocus(headerFields);
 
   const handleModeChange = useCallback((newMode: AppMode) => {
-    keyboard.setMode(newMode);
+    setMode(newMode);
     onModeChange?.(newMode);
-  }, [keyboard, onModeChange]);
+  }, [setMode, onModeChange]);
 
   useEffect(() => {
     if (!billId) {
       setInvoiceNo(`SALE-${Date.now()}`);
     }
   }, [billId]);
-
-  useEffect(() => {
-    keyboard.pushScope('sale-entry');
-    return () => keyboard.popScope();
-  }, [keyboard]);
 
   const handleCustomerSelect = useCallback(async () => {
     if (customer.length < 1) { focus.advance(); return; }
@@ -148,13 +147,13 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
 
   const addToCartWithBatch = useCallback(async (itemId: number, name: string, code: string | null, mrp: string | null, gstRate: string | null) => {
     try {
-      const batches = await api.items.batches(itemId);
+      const batches = await api.stock.batches(undefined, itemId);
       if (batches.length > 0) {
         setPendingItem({ id: itemId, name, code: code || '', mrp: mrp || '0', gstRate: gstRate || '0' });
         setBatchList(batches);
         setShowBatchPicker(true);
         setBatchHighlight(0);
-        handleModeChange('MODAL');
+        handleModeChange('NAVIGATE');
       } else {
         const line = calcLine({ itemId, itemName: name, itemCode: code || '', qty: '1', rate: mrp || '0', gstRate: gstRate || '0' });
         setCart((prev) => [...prev, line]);
@@ -163,7 +162,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
       const line = calcLine({ itemId, itemName: name, itemCode: code || '', qty: '1', rate: mrp || '0', gstRate: gstRate || '0' });
       setCart((prev) => [...prev, line]);
     }
-  }, [keyboard]);
+  }, [handleModeChange]);
 
   const selectBatch = useCallback((batch: ApiStockBatch) => {
     if (!pendingItem) return;
@@ -181,7 +180,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     setShowBatchPicker(false);
     setPendingItem(null);
     handleModeChange('NAVIGATE');
-  }, [pendingItem, keyboard]);
+  }, [pendingItem, handleModeChange]);
 
   const skipBatch = useCallback(() => {
     if (!pendingItem) return;
@@ -197,13 +196,13 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     setShowBatchPicker(false);
     setPendingItem(null);
     handleModeChange('NAVIGATE');
-  }, [pendingItem, keyboard]);
+  }, [pendingItem, handleModeChange]);
 
   const cancelBatchPicker = useCallback(() => {
     setShowBatchPicker(false);
     setPendingItem(null);
     handleModeChange('NAVIGATE');
-  }, [keyboard]);
+  }, [handleModeChange]);
 
   const updateRow = useCallback((index: number, field: keyof CartItem, value: string) => {
     setCart((prev) => {
@@ -225,7 +224,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     }
   }, [cart.length, updateRow]);
 
-  const handleSearch = useCallback(async (columnKey: string, term: string, rowIndex: number): Promise<SearchResult[]> => {
+  const handleSearch = useCallback(async (columnKey: string, term: string, _rowIndex: number): Promise<SearchResult[]> => {
     if (columnKey !== 'name') return [];
     const items = await api.items.search(term);
     const map: Record<number, string> = {};
@@ -245,7 +244,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     }));
   }, []);
 
-  const handleSearchSelect = useCallback((columnKey: string, result: SearchResult, rowIndex: number) => {
+  const handleSearchSelect = useCallback((columnKey: string, result: SearchResult, _rowIndex: number) => {
     if (columnKey !== 'name') return;
     const mrp = result.meta?.mrp || '0';
     const gstRate = result.meta?.gstRate || '0';
@@ -283,17 +282,19 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     setSubmitting(true);
     try {
       await api.sales.create({
-        invoiceNo,
         invoiceDate: toISODate(date),
         partyId: customerId,
-        doctorId: doctorId,
+        partyName: customer,
+        doctorName: doctor || undefined,
         paymentMode: payment,
         subtotal: totals.taxable.toFixed(2),
         gstAmount: totals.gst.toFixed(2),
         netAmount: grandTotal.toFixed(2),
         items: cart.map((row) => ({
           itemId: row.itemId,
+          itemName: row.itemName,
           batchId: row.batchId,
+          batchNo: row.batch,
           quantityTotal: row.qty,
           rate: row.rate,
           discountPct: row.discPct,
@@ -313,19 +314,35 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
     }
   }, [customerId, cart, invoiceNo, date, doctorId, payment, totals, grandTotal, onClose]);
 
-  useEffect(() => {
-    const unregs = [
-      keyboard.registerHotkey({ key: 'w', modifiers: ['ctrl'], scope: 'sale-entry', action: handleSave, description: 'Save' }),
-      keyboard.registerHotkey({ key: 'Escape', scope: 'sale-entry', action: () => {
-        if (showBatchPicker) {
-          cancelBatchPicker();
-        } else {
-          onClose();
-        }
-      }, description: 'Cancel' }),
-    ];
-    return () => unregs.forEach((u) => u());
-  }, [keyboard, handleSave, onClose, showBatchPicker, cancelBatchPicker]);
+  const handleEscape = useCallback(() => {
+    if (showBatchPicker) {
+      cancelBatchPicker();
+    } else {
+      onClose();
+    }
+  }, [showBatchPicker, cancelBatchPicker, onClose]);
+
+  // CCF: single hook enforces pattern
+  useFormScreen({
+    scope: 'sale-entry',
+    mode: 'NAVIGATE',
+    commands: useMemo(() => [
+      {
+        id: 'sale.save',
+        label: 'Save',
+        shortcut: 'ctrl+w',
+        scope: 'sale-entry',
+        action: handleSave,
+      },
+      {
+        id: 'sale.cancel',
+        label: 'Cancel',
+        shortcut: 'Escape',
+        scope: 'sale-entry',
+        action: handleEscape,
+      },
+    ], [handleSave, handleEscape]),
+  });
 
   const gridColumns = [
     { key: 'sno', label: '#', width: 30, align: 'center' as const },
@@ -352,7 +369,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
           <MargInput label="Payment" value={payment} onChange={setPayment} id="sale-payment" width={100} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); } else { focus.handleKeyDown(e) } }} />
         </div>
 
-        {/* Item grid */}
+        {/* Item grid — mode from zustand store */}
         <MargTable
           columns={gridColumns}
           rows={cart.map((row, i) => ({
@@ -372,7 +389,7 @@ export const SaleBillEntryScreen: React.FC<SaleBillEntryScreenProps> = ({ onClos
           }))}
           emptyRowCount={10 - cart.length}
           headerBackground="blue"
-          mode={keyboard.mode}
+          mode={mode}
           onModeChange={handleModeChange}
           onCellEdit={handleCellEdit}
           onSearch={handleSearch}

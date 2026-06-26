@@ -1,0 +1,560 @@
+/* ============================================================
+   MARG ERP 9+ PHARMA — Design Tokens & Global Styles
+   Classic Windows ERP aesthetic — dense, monospaced, no-rounded
+   ============================================================ */
+
+/* --- Design Tokens --- */
+:root {
+  /* Surfaces */
+  --marg-bg-main: #edf4e8;
+  --marg-bg-shell: #ede9d8;
+  --marg-bg-entry: #e8f3ff;
+  --marg-bg-grid-header: #dceecd;
+  --marg-bg-grid-header-blue: #dbeef7;
+  --marg-bg-panel: #f5f0e1;
+  --marg-bg-dialog: #2f5644;
+  --marg-bg-menu: #ffffff;
+  --marg-bg-title-bar: #1a3a5c;
+  --marg-bg-input: #ffffff;
+
+  /* Greens */
+  --marg-green-dark: #2f5644;
+  --marg-green-mid: #4f8175;
+  --marg-green-light: #8db88a;
+  --marg-green-title: #1b5e38;
+
+  /* Blues */
+  --marg-blue-menu: #0078d7;
+  --marg-blue-label: #2476b8;
+  --marg-blue-title: #1a3a5c;
+
+  /* Reds */
+  --marg-red-label: #b53131;
+  --marg-red-negative: #cc0000;
+
+  /* Text */
+  --marg-text: #000000;
+  --marg-text-muted: #555555;
+  --marg-active-text: #ffffff;
+  --marg-menu-text: #000000;
+
+  /* Borders & Lines */
+  --marg-border: #888888;
+  --marg-border-light: #b0b0b0;
+  --marg-grid-line: #b9b9b9;
+  --marg-divider: #cccccc;
+
+  /* Focus & Selection */
+  --marg-input-focus: #ffff99;
+  --marg-row-selected: #2f5644;
+  --marg-row-hover: #e0edd9;
+  --marg-menu-selected: #0078d7;
+
+  /* Shadows */
+  --marg-shadow-menu: 2px 2px 4px rgba(0, 0, 0, 0.25);
+  --marg-shadow-dialog: 4px 4px 0px rgba(0, 0, 0, 0.5);
+  --marg-shadow-popup: 2px 2px 6px rgba(0, 0, 0, 0.3);
+
+  /* Typography */
+  --marg-font-ui: Arial, Helvetica, sans-serif;
+  --marg-font-mono: "Courier New", Courier, monospace;
+  --marg-font-size-xs: 11px;
+  --marg-font-size-sm: 12px;
+  --marg-font-size-base: 13px;
+  --marg-font-size-md: 14px;
+  --marg-font-size-lg: 16px;
+  --marg-font-size-xl: 18px;
+  --marg-font-size-title: 14px;
+
+  /* Spacing */
+  --marg-spacing-xs: 2px;
+  --marg-spacing-sm: 4px;
+  --marg-spacing-md: 8px;
+  --marg-spacing-lg: 12px;
+  --marg-spacing-xl: 16px;
+  --marg-spacing-2xl: 24px;
+
+  /* Sizing */
+  --marg-status-bar-height: 24px;
+  --marg-menu-bar-height: 26px;
+  --marg-title-bar-height: 28px;
+  --marg-footer-height: 28px;
+  --marg-button-height: 26px;
+  --marg-input-height: 22px;
+  --marg-grid-row-height: 22px;
+  --marg-left-panel-width: 200px;
+  --marg-right-panel-width: 140px;
+}
+
+/* --- Global Reset --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--marg-font-ui);
+  font-size: var(--marg-font-size-base);
+  color: var(--marg-text);
+  background: var(--marg-bg-shell);
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: auto;
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Focus Styles --- */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px dotted var(--marg-text);
+  outline-offset: -1px;
+}
+
+.marg-focus-ring:focus,
+.marg-focus-ring:focus-visible {
+  outline: 1px dotted var(--marg-text);
+  outline-offset: -1px;
+}
+
+/* --- Classic Scrollbar --- */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e8e8e0;
+  border: 1px solid #b0b0b0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c0b8;
+  border: 1px solid #808080;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a0;
+}
+
+::-webkit-scrollbar-button {
+  display: block;
+  height: 16px;
+  width: 16px;
+  background: #d4d0c8;
+  border: 1px solid #808080;
+}
+
+/* --- Base Element Styles --- */
+button {
+  font-family: var(--marg-font-ui);
+  font-size: var(--marg-font-size-sm);
+  cursor: pointer;
+  border: 1px solid var(--marg-border);
+  background: #d4d0c8;
+  color: var(--marg-text);
+  padding: 2px 12px;
+  height: var(--marg-button-height);
+  min-width: 60px;
+  text-align: center;
+}
+
+button:hover {
+  background: #e0dcd4;
+}
+
+button:active {
+  background: #c0bcb4;
+  border-style: inset;
+}
+
+button:focus-visible {
+  outline: 1px dotted var(--marg-text);
+  outline-offset: -3px;
+}
+
+input, select {
+  font-family: var(--marg-font-ui);
+  font-size: var(--marg-font-size-sm);
+  height: var(--marg-input-height);
+  border: 1px solid var(--marg-border);
+  padding: 1px 4px;
+  background: var(--marg-bg-input);
+  color: var(--marg-text);
+}
+
+input:focus, select:focus {
+  background: var(--marg-input-focus);
+  border-color: var(--marg-blue-label);
+}
+
+/* --- Utility Classes --- */
+.mono {
+  font-family: var(--marg-font-mono);
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-bold {
+  font-weight: bold;
+}
+
+.text-muted {
+  color: var(--marg-text-muted);
+}
+
+.text-blue {
+  color: var(--marg-blue-label);
+}
+
+.text-red {
+  color: var(--marg-red-label);
+}
+
+.text-white {
+  color: var(--marg-active-text);
+}
+
+.bg-green-dark {
+  background: var(--marg-green-dark);
+  color: var(--marg-active-text);
+}
+
+.bg-blue-title {
+  background: var(--marg-blue-title);
+  color: var(--marg-active-text);
+}
+
+/* --- Classic Windows 3D Border Effects --- */
+.border-raised {
+  border: 1px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+}
+
+.border-sunken {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+.border-etched {
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+  box-shadow: inset 1px 1px 0 #ffffff;
+}
+
+/* --- Panel Styles --- */
+.marg-panel {
+  background: var(--marg-bg-panel);
+  border: 1px solid var(--marg-border-light);
+}
+
+.marg-panel-inset {
+  background: var(--marg-bg-input);
+  border: 1px solid;
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+
+/* --- Title Band --- */
+.marg-title-band {
+  background: var(--marg-green-dark);
+  color: var(--marg-active-text);
+  font-size: var(--marg-font-size-title);
+  font-weight: bold;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--marg-title-bar-height);
+}
+
+/* --- Grid/Table Styles --- */
+.marg-grid {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--marg-font-size-sm);
+}
+
+.marg-grid th {
+  background: var(--marg-bg-grid-header);
+  border: 1px solid var(--marg-grid-line);
+  padding: 2px 6px;
+  font-weight: bold;
+  text-align: left;
+  white-space: nowrap;
+  height: var(--marg-grid-row-height);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.marg-grid td {
+  border: 1px solid var(--marg-grid-line);
+  padding: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: var(--marg-grid-row-height);
+}
+
+.marg-grid tr.selected td {
+  background: var(--marg-row-selected);
+  color: var(--marg-active-text);
+}
+
+.marg-grid tr:not(.selected):hover td {
+  background: var(--marg-row-hover);
+}
+
+.marg-grid .col-numeric {
+  text-align: right;
+  font-family: var(--marg-font-mono);
+}
+
+.marg-grid .col-sno {
+  text-align: center;
+  width: 40px;
+}
+
+/* --- Menu Styles --- */
+.marg-menu-panel {
+  background: var(--marg-bg-menu);
+  border: 1px solid var(--marg-border-light);
+  box-shadow: var(--marg-shadow-menu);
+  min-width: 200px;
+  padding: 2px 0;
+  position: absolute;
+  z-index: 1000;
+}
+
+.marg-menu-item {
+  padding: 3px 24px 3px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: default;
+  font-size: var(--marg-font-size-sm);
+  height: 24px;
+  white-space: nowrap;
+}
+
+.marg-menu-item.selected {
+  background: var(--marg-menu-selected);
+  color: var(--marg-active-text);
+}
+
+.marg-menu-item.bold {
+  font-weight: bold;
+}
+
+.marg-menu-separator {
+  height: 1px;
+  background: var(--marg-divider);
+  margin: 2px 4px;
+}
+
+.marg-menu-shortcut {
+  margin-left: 24px;
+  font-size: var(--marg-font-size-xs);
+  color: var(--marg-text-muted);
+}
+
+.marg-menu-item.selected .marg-menu-shortcut {
+  color: var(--marg-active-text);
+}
+
+.marg-menu-submenu-arrow::after {
+  content: "▶";
+  font-size: 8px;
+  margin-left: 8px;
+}
+
+/* --- Dialog Styles --- */
+.marg-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.marg-dialog {
+  background: var(--marg-bg-dialog);
+  color: var(--marg-active-text);
+  border: 2px solid #1a3d2e;
+  box-shadow: var(--marg-shadow-dialog);
+  padding: var(--marg-spacing-xl);
+  min-width: 300px;
+}
+
+.marg-dialog-buttons {
+  display: flex;
+  gap: var(--marg-spacing-md);
+  justify-content: center;
+  margin-top: var(--marg-spacing-lg);
+}
+
+.marg-dialog-buttons button {
+  min-width: 80px;
+  background: #d4d0c8;
+  color: var(--marg-text);
+}
+
+.marg-dialog-buttons button:focus-visible {
+  outline: 1px dotted var(--marg-active-text);
+  outline-offset: -3px;
+}
+
+/* --- Popup Styles --- */
+.marg-popup {
+  position: fixed;
+  background: var(--marg-bg-menu);
+  border: 1px solid var(--marg-border);
+  box-shadow: var(--marg-shadow-popup);
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+}
+
+.marg-popup-header {
+  background: var(--marg-green-dark);
+  color: var(--marg-active-text);
+  padding: 3px 8px;
+  font-weight: bold;
+  font-size: var(--marg-font-size-sm);
+}
+
+.marg-popup-search {
+  padding: var(--marg-spacing-sm);
+  border-bottom: 1px solid var(--marg-divider);
+}
+
+.marg-popup-search input {
+  width: 100%;
+}
+
+.marg-popup-list {
+  overflow-y: auto;
+  max-height: 300px;
+}
+
+.marg-popup-item {
+  padding: 2px 8px;
+  cursor: default;
+  font-size: var(--marg-font-size-sm);
+  height: var(--marg-grid-row-height);
+  display: flex;
+  align-items: center;
+}
+
+.marg-popup-item.selected {
+  background: var(--marg-row-selected);
+  color: var(--marg-active-text);
+}
+
+/* --- Letter Menu Styles --- */
+.marg-letter-menu {
+  font-family: var(--marg-font-mono);
+  font-size: var(--marg-font-size-lg);
+}
+
+.marg-letter-item {
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: default;
+  border-bottom: 1px solid var(--marg-divider);
+}
+
+.marg-letter-item.selected {
+  background: var(--marg-row-selected);
+  color: var(--marg-active-text);
+}
+
+.marg-letter-key {
+  font-weight: bold;
+  min-width: 24px;
+  text-align: center;
+}
+
+.marg-letter-divider {
+  height: 2px;
+  background: var(--marg-border);
+  margin: 4px 0;
+}
+
+/* --- Status Bar --- */
+.marg-status-bar {
+  height: var(--marg-status-bar-height);
+  background: #d4d0c8;
+  border-top: 1px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  font-size: var(--marg-font-size-xs);
+  flex-shrink: 0;
+}
+
+.marg-status-bar-hint {
+  display: flex;
+  gap: 12px;
+}
+
+.marg-status-bar-hint span {
+  white-space: nowrap;
+}
+
+.marg-status-bar-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.marg-status-bar-actions button {
+  height: 20px;
+  font-size: var(--marg-font-size-xs);
+  min-width: auto;
+  padding: 0 6px;
+}
+
+/* --- Animations (subtle, classic feel) --- */
+@keyframes marg-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.marg-menu-panel {
+  animation: marg-fade-in 0.08s ease-out;
+}
+
+.marg-dialog-overlay {
+  animation: marg-fade-in 0.12s ease-out;
+}
+
+.marg-popup {
+  animation: marg-fade-in 0.1s ease-out;
+}

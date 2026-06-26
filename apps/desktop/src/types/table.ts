@@ -12,6 +12,7 @@ export interface TableRow {
   id: string;
   cells: Record<string, string | number>;
   isEmpty?: boolean;
+  isFocused?: boolean;
 }
 
 export interface TableConfig {
